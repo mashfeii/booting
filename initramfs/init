@@ -1,0 +1,25 @@
+#!/bin/sh
+# /init for the initramfs (ARM, executed by the Linux kernel as PID 1)
+#
+# Mounts the basic pseudo-filesystems, then pivots into the real
+# rootfs on /dev/mmcblk0p2 (the second SD partition assembled by
+# scripts/build-sd.sh)
+#
+
+echo
+echo "=== [initramfs] /init starting ==="
+
+mount -t proc     none /proc
+mount -t sysfs    none /sys
+mount -t devtmpfs none /dev
+
+mkdir -p /mnt/root
+
+echo "=== [initramfs] mounting /dev/mmcblk0p2 -> /mnt/root ==="
+mount -t ext2 /dev/mmcblk0p2 /mnt/root || {
+    echo "!!! [initramfs] mount failed; dropping to rescue shell"
+    exec /bin/sh
+}
+
+echo "=== [initramfs] switch_root to rootfs ==="
+exec switch_root /mnt/root /sbin/init

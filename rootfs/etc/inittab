@@ -1,0 +1,9 @@
+# /etc/inittab for the final rootfs.
+# Read by busybox's /sbin/init after switch_root from the initramfs.
+#
+# Format: <id>:<runlevels>:<action>:<process>
+
+::sysinit:/etc/init.d/rcS
+ttyAMA0::respawn:-/bin/sh
+::ctrlaltdel:/sbin/reboot
+::shutdown:/bin/umount -a -r
